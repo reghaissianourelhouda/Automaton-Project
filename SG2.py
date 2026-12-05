@@ -361,7 +361,7 @@ def transition(state,c):
 def analyze_file(input_file, token_file, error_file):
     with open(input_file, "r", encoding="utf-8") as file:
         text = file.read().lower()
-    symbol_table = []
+    list_of_tokens = []
     errors = {}
     i = 0
     line_number=1
@@ -392,21 +392,21 @@ def analyze_file(input_file, token_file, error_file):
             i += 1
 
         elif state in [7,24,82,15,61,64,12,80,22,32,40,58,44,51]:
-            symbol_table.append([token, "keyword"])
+            list_of_tokens.append([token, "keyword"])
 
         elif state in [1,5,6,23,59,81,13,14,60,62,63,8,9,10,11,52,53,54,55,79,
             16,17,18,19,20,21,25,26,27,28,29,30,31,33,34,35,36,37,38,39,
             56,57,41,42,43,45,46,47,48,49,50]:
-            symbol_table.append([token, "L_identifier"])
+            list_of_tokens.append([token, "L_identifier"])
 
         elif state == 3:
-            symbol_table.append([token, "Constant"])
+            list_of_tokens.append([token, "Constant"])
 
         elif state == 78:
-            symbol_table.append([token, "C_identifier"])
+            list_of_tokens.append([token, "C_identifier"])
 
         elif state in [65,66,67,68,69,70,71,72,73,74,75,76,77]:
-            symbol_table.append([token, "special character"])
+            list_of_tokens.append([token, "special character"])
 
         else:
             char=token
@@ -415,7 +415,7 @@ def analyze_file(input_file, token_file, error_file):
             errors[char].append(line_number)
                 
     with open(token_file, "w", encoding="utf-8") as file:
-        for element in symbol_table:
+        for element in list_of_tokens:
             file.write(str(element) + "\n")
    
     with open(error_file, "w", encoding="utf-8") as file:
@@ -428,7 +428,7 @@ def analyze_file(input_file, token_file, error_file):
             file.write("No errors found")
 
     print("Results for", input_file)
-    print("Tokens:", symbol_table)
+    print("Tokens:", list_of_tokens)
     print("Errors:", errors)
 analyze_file("Scanner1_correct.txt",
              "Scanner1_tokens.txt",

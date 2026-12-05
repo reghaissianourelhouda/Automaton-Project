@@ -1,4 +1,4 @@
-def trenasition(state,c):
+def transition(state,c):
     if state ==0:
         if c.isdigit(): return 3
         if c=='+': return 65
@@ -374,7 +374,7 @@ def analyze_file(input_file, token_file, error_file):
 
         while i < len(text):
             c = text[i]
-            next_state = trenasition(state, c)
+            next_state = transition(state, c)
 
             if next_state is False:
                 break

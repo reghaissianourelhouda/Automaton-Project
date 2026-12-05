@@ -354,48 +354,45 @@ def transition(state,c):
         if c.isdigit(): return 2
 
     return False
-
 def analyze_file(input_file, token_file, error_file):
-
     with open(input_file, "r", encoding="utf-8") as file:
         text = file.read().lower()
-
     symbol_table = []
-    errors = []
+    errors = {}
     i = 0
-
+    line_number=1
     while i < len(text):
+        if text[i]=="\n":
+            line_number += 1
+            i+=1
+            continue
         if text[i].isspace():
             i += 1
             continue
-
         token = ""
         state = 0
-
         while i < len(text):
             c = text[i]
             next_state = transition(state, c)
-
             if next_state is False:
                 break
-
             state = next_state
             token = token + text[i]
             i += 1
-
-        # Classify Token
+        #yclassy tokens
         if token == "":
-            errors.append("Unknown character: " + text[i])
+            char = text[i]
+            if char not in errors:
+                errors[char]=[]
+            errors[char].append(line_number)
             i += 1
 
         elif state in [7,24,82,15,61,64,12,80,22,32,40,58,44,51]:
             symbol_table.append([token, "keyword"])
 
-        elif state in [
-            1,5,6,23,59,81,13,14,60,62,63,8,9,10,11,52,53,54,55,79,
+        elif state in [1,5,6,23,59,81,13,14,60,62,63,8,9,10,11,52,53,54,55,79,
             16,17,18,19,20,21,25,26,27,28,29,30,31,33,34,35,36,37,38,39,
-            56,57,41,42,43,45,46,47,48,49,50
-        ]:
+            56,57,41,42,43,45,46,47,48,49,50]:
             symbol_table.append([token, "L_identifier"])
 
         elif state == 3:
@@ -408,32 +405,30 @@ def analyze_file(input_file, token_file, error_file):
             symbol_table.append([token, "special character"])
 
         else:
-            errors.append("Invalid token: " + token)
-
-    # Save tokens
+            char=token
+            if char not in errors :
+                errors[char]=[]
+            errors[char].append(line_number)
+                
     with open(token_file, "w", encoding="utf-8") as file:
         for element in symbol_table:
             file.write(str(element) + "\n")
-
-    # Save errors
+   
     with open(error_file, "w", encoding="utf-8") as file:
         if errors:
-            for error in errors:
-                file.write(error + "\n")
+            for char, lines in errors.items():
+                file.write("Unknown token:" +char +"\n")
+                file.write("Number of occurrences: " + str(len(lines))+"\n")
+                file.write("Lines: " + ", ".join(map(str,sorted(set(lines))))+"\n\n")
         else:
             file.write("No errors found")
 
     print("Results for", input_file)
     print("Tokens:", symbol_table)
     print("Errors:", errors)
-
-
-# Analyze the two programs
 analyze_file("Scanner1_correct.txt",
              "Scanner1_tokens.txt",
              "Scanner1_errors.txt")
-
 analyze_file("Scanner2_incorrect.txt",
              "Scanner2_tokens.txt",
              "Scanner2_errors.txt")
-

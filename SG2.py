@@ -355,45 +355,85 @@ def trenasition(state,c):
 
     return False
 
-text = "x1v ffd x111g x 1x52 2ffd3 11b1 234 23 111 forx begin + for1 ".lower() #exemple
-symbol_table = []
-i = 0
-while i < len(text):
-    if text[i].isspace():  #Skip space and move to next char
-        i += 1
-        continue
+def analyze_file(input_file, token_file, error_file):
 
-    token = ""# nlmo fih l7orof
-    state = 0 #nrj3 llwl psq bdit element jdid
-    # Read Token
+    with open(input_file, "r", encoding="utf-8") as file:
+        text = file.read().lower()
+
+    symbol_table = []
+    errors = []
+    i = 0
+
     while i < len(text):
-        c = text[i]
-        next_state = trenasition(state, c)
-        if next_state is False:
-            break
-        state = next_state
-        token = token + text[i]
-        i += 1
-    #Classify Token
-    if token == "":
-        symbol_table.append([text[i], "unknown"])
-        i += 1
-    elif state in [7,24,82,15,61,64,12,80,22,32,40,58,44,51]:
-        symbol_table.append([token, "keyword"])
-    elif state in [
-        1,5,6,23,59,81,13,14,60,62,63,8,9,10,11,52,53,54,55,79,
-        16,17,18,19,20,21,25,26,27,28,29,30,31,33,34,35,36,37,38,39,
-        56,57,41,42,43,45,46,47,48,49,50,51
-    ]:
-        symbol_table.append([token, "L_identifier"])
-    elif state == 3:
-        symbol_table.append([token, "Constant"])
-    elif state == 78:
-        symbol_table.append([token, "C_identifier"])
-    elif state in [65,66,67,68,69,70,71,72,73,74,75,76,77]:
-        symbol_table.append([token, "special character"])
-    else:
-        symbol_table.append([token, "unknown"])
+        if text[i].isspace():
+            i += 1
+            continue
 
-for element in symbol_table:
-    print(element)
+        token = ""
+        state = 0
+
+        while i < len(text):
+            c = text[i]
+            next_state = trenasition(state, c)
+
+            if next_state is False:
+                break
+
+            state = next_state
+            token = token + text[i]
+            i += 1
+
+        # Classify Token
+        if token == "":
+            errors.append("Unknown character: " + text[i])
+            i += 1
+
+        elif state in [7,24,82,15,61,64,12,80,22,32,40,58,44,51]:
+            symbol_table.append([token, "keyword"])
+
+        elif state in [
+            1,5,6,23,59,81,13,14,60,62,63,8,9,10,11,52,53,54,55,79,
+            16,17,18,19,20,21,25,26,27,28,29,30,31,33,34,35,36,37,38,39,
+            56,57,41,42,43,45,46,47,48,49,50
+        ]:
+            symbol_table.append([token, "L_identifier"])
+
+        elif state == 3:
+            symbol_table.append([token, "Constant"])
+
+        elif state == 78:
+            symbol_table.append([token, "C_identifier"])
+
+        elif state in [65,66,67,68,69,70,71,72,73,74,75,76,77]:
+            symbol_table.append([token, "special character"])
+
+        else:
+            errors.append("Invalid token: " + token)
+
+    # Save tokens
+    with open(token_file, "w", encoding="utf-8") as file:
+        for element in symbol_table:
+            file.write(str(element) + "\n")
+
+    # Save errors
+    with open(error_file, "w", encoding="utf-8") as file:
+        if errors:
+            for error in errors:
+                file.write(error + "\n")
+        else:
+            file.write("No errors found")
+
+    print("Results for", input_file)
+    print("Tokens:", symbol_table)
+    print("Errors:", errors)
+
+
+# Analyze the two programs
+analyze_file("Scanner1_correct.txt",
+             "Scanner1_tokens.txt",
+             "Scanner1_errors.txt")
+
+analyze_file("Scanner2_incorrect.txt",
+             "Scanner2_tokens.txt",
+             "Scanner2_errors.txt")
+

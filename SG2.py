@@ -82,6 +82,10 @@ def transition(state,c):
          if c.isalpha() and c.isascii(): return 1
          if c.isdigit(): return 2
 
+    if state==82:
+        if c.isalpha() and c.isascii():return 1
+        if c.isdigit():return 2
+
     if state==13:
        if c=='n':return 14
        if c.isalpha() and c.isascii(): return 1

@@ -421,7 +421,7 @@ def analyze_file(input_file, token_file, error_file):
     with open(error_file, "w", encoding="utf-8") as file:
         if errors:
             for char, lines in errors.items():
-                file.write("Unknown token:" +char +"\n")
+                file.write("-Unknown token:" +char +"\n")
                 file.write("Number of occurrences: " + str(len(lines))+"\n")
                 file.write("Lines: " + ", ".join(map(str,sorted(set(lines))))+"\n\n")
         else:
